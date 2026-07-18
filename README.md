@@ -19,11 +19,7 @@ Site statique HTML/CSS/JS — aucun serveur requis, déployé via Cloudflare Pag
 - Bande liturgique multicolore supprimée (`.liturgical-bar { display: none }`)
 - Toutes les couleurs jaune/or remplacées par blanc/bleu selon contexte
 
-### Documents de référence
-- `doc-constitution.html` — Constitution Bleue (texte extrait du PDF officiel 61p)
-- `doc-lumiere.html` — Lumière sur le Christianisme Céleste (texte extrait du PDF 62p)
-- `doc-ordre-culte.html` — Ordre du Culte (structure établie, texte PDF intégré)
-- Reader avec : TOC sidebar, taille de police ajustable, barre de progression
+
 
 ### Portail Admin (`admin.html`)
 - Tableau de bord complet : paroisses, galerie hero, actualités, documents, recenseurs
@@ -45,12 +41,6 @@ Site statique HTML/CSS/JS — aucun serveur requis, déployé via Cloudflare Pag
 
 ## 🔐 Authentification Admin
 
-**Mécanisme :** SHA-256 via Web Crypto API (`crypto.subtle.digest`)  
-- Le mot de passe n'est **jamais stocké en clair** dans le code
-- La vérification compare les hashs du couple `identifiant|motdepasse`
-- Implémenté dans `js/ecc-data.js` → `AUTH.verifyAdmin(user, pass)`
-- Identifiant admin : `adminjcs`
-- Le mot de passe est celui défini par l'administrateur (****)
 
 ---
 
@@ -61,13 +51,8 @@ index.html              Page d'accueil publique
 admin.html              Portail administrateur
 carte.html              Carte des paroisses
 recenseur.html          Formulaire recenseur
-doc-constitution.html   Constitution Bleue (texte PDF)
-doc-lumiere.html        Lumière sur le CC (texte PDF)
-doc-ordre-culte.html    Ordre du Culte (texte PDF)
-pdfs/
-  constitution.pdf      PDF source — Constitution Bleue (61p)
-  lumiere.pdf           PDF source — Lumière sur le CC (62p)
-  ordre-culte.pdf       PDF source — Ordre du Culte (60p)
+
+
 css/
   ecc.css               Styles globaux (topbar, drawer, hero, footer…)
   doc-reader.css        Styles du lecteur de documents
