@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECC · Église du Christianisme Céleste | Recensement Bénin</title>
+  <meta name="description" content="Système de recensement officiel des paroisses de l'Église du Christianisme Céleste au Bénin.">
+  <link rel="icon" href="images/logo_csmo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/ecc.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── BOUTONS ACCÈS RAPIDE ── */
+    .quick-access-section {
+      background: var(--ecc-blue-ultra);
+      padding: 72px 32px;
+      text-align: center;
+    }
+    .quick-access-section .section-label { justify-content: center; }
+    .quick-access-btns {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: stretch;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+    .quick-access-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px 48px;
+      border-radius: 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      min-width: 220px;
+      min-height: 160px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+      text-decoration: none;
+    }
+    .quick-access-btn:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(26,58,107,0.22);
+    }
+    .quick-access-btn i {
+      font-size: 2.4rem;
+    }
+    .quick-access-btn.btn-admin {
+      background: #1A3A6B;
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(26,58,107,0.25);
+    }
+    .quick-access-btn.btn-admin:hover { background: #142e56; }
+    .quick-access-btn.btn-recruit {
+      background: #fff;
+      color: #1A3A6B;
+      border: 2.5px solid #1A3A6B;
+      box-shadow: 0 6px 24px rgba(26,58,107,0.10);
+    }
+    .quick-access-btn.btn-recruit:hover { background: var(--ecc-blue-pale); }
+    @media (max-width: 600px) {
+      .quick-access-btns { flex-direction: column; align-items: center; }
+      .quick-access-btn { width: 100%; max-width: 320px; padding: 32px 24px; }
+    }
+
+
+
+    /* ── PORTAL: hide forms initially ── */
+    #form-admin, #form-recenseur { display: none; }
+    .auth-role-select { display: flex; gap: 12px; flex-direction: column; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="pub-topbar" id="topbar">
+  <div class="pub-topbar-brand">
+    <img src="images/logo_csmo.jpg" alt="Logo CSMO" class="pub-topbar-logo">
+    <div class="pub-topbar-name">
+      <strong>Christianisme Céleste</strong>
+      <span>CSMO · Recensement National · Bénin</span>
+    </div>
+  </div>
+  <!-- Bouton hamburger -->
+  <button class="pub-menu-btn" id="menu-toggle-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+  </button>
+</header>
+
+<!-- NAVIGATION DRAWER -->
+<div class="nav-drawer-overlay" id="nav-overlay"></div>
+<nav class="nav-drawer" id="nav-drawer" aria-label="Menu principal">
+
+  <!-- En-tête du drawer -->
+  <div class="nav-drawer-header">
+    <div class="nav-drawer-brand">
+      <img src="images/logo_csmo.jpg" alt="CSMO" class="nav-drawer-logo">
+      <div>
+        <strong>Christianisme Céleste</strong>
+        <span>CSMO · Bénin</span>
+      </div>
+    </div>
+    <button class="nav-drawer-close" id="nav-close-btn" aria-label="Fermer le menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="nav-drawer-list">
+    <li class="nav-drawer-section-label">Navigation</li>
+    <li>
+      <a href="index.html" class="nav-drawer-link active">
+        <span class="nav-drawer-icon"><i class="fas fa-home"></i></span>
+        <span>Accueil</span>
+      </a>
+    </li>
+    <li>
+      <a href="carte.html" class="nav-drawer-link">
+        <span class="nav-drawer-icon"><i class="fas fa-map-marked-alt"></i></span>
+        <span>Carte des paroisses</span>
+      </a>
+    </li>
+    <li>
+      <a href="#portail-acces" class="nav-drawer-link">
+        <span class="nav-drawer-icon"><i class="fas fa-th-large"></i></span>
+        <span>Accès rapide</span>
+      </a>
+    </li>
+    <li class="nav-drawer-divider"></li>
+    <li class="nav-drawer-section-label">Accès sécurisé</li>
+    <li>
+      <a href="#portail" class="nav-drawer-link nav-drawer-portal" id="btn-portail-nav">
+        <span class="nav-drawer-icon"><i class="fas fa-shield-alt"></i></span>
+        <span>Portail &amp; Accès</span>
+        <i class="fas fa-chevron-right nav-drawer-arrow"></i>
+      </a>
+    </li>
+  </ul>
+
+  <!-- Pied du drawer -->
+  <div class="nav-drawer-footer">
+    <div class="nav-drawer-footer-logo">
+      <img src="images/logo_csmo.jpg" alt="" aria-hidden="true">
+    </div>
+    <p>© 2026 Église du Christianisme Céleste</p>
+    <p style="color:rgba(255,255,255,0.18);margin-top:2px;">Siège Suprême · Porto-Novo, Bénin</p>
+  </div>
+
+</nav>
+
+<!-- HERO GALLERY (bande liturgique supprimée) -->
+<section class="hero-gallery" id="hero-gallery">
+  <!-- Slides container -->
+  <div class="hero-slides" id="hero-slides">
+    <!-- Slides will be injected by JS -->
+  </div>
+  <!-- Navigation dots -->
+  <div class="hero-dots" id="hero-dots"></div>
+  <!-- Navigation arrows -->
+  <button class="hero-arrow hero-arrow-prev" id="hero-prev" aria-label="Précédent">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <button class="hero-arrow hero-arrow-next" id="hero-next" aria-label="Suivant">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+
+  <!-- Centered logo overlay (always visible) -->
+  <div class="hero-center-overlay">
+    <img src="images/logo_csmo.jpg" alt="CSMO Logo" class="hero-gallery-logo">
+    <div class="hero-gallery-subtitle">
+      <span>Conseil Supérieur de Mise en Œuvre · Bénin</span>
+      <small>(Église du Christianisme Céleste)</small>
+    </div>
+    <div class="hero-gallery-actions">
+      <a href="carte.html" class="btn btn-white">
+        <i class="fas fa-map-marked-alt"></i> Voir la carte
+      </a>
+      <a href="#" class="btn btn-outline" id="btn-portail-hero">
+        <i class="fas fa-sign-in-alt"></i> Accès Portail
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BANNER -->
+<div class="stats-banner" id="stats-banner">
+  <div class="stat-item">
+    <span class="stat-num" id="stat-paroisses">—</span>
+    <span class="stat-lbl">Paroisses recensées</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="stat-regions">7</span>
+    <span class="stat-lbl">Régions ecclésiales</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="stat-membres">—</span>
+    <span class="stat-lbl">Fidèles estimés</span>
+  </div>
+</div>
+
+
+
+<!-- ZONE ACCÈS RAPIDE : Administrateur + Recrutement -->
+<section class="quick-access-section" id="portail-acces">
+  <div class="container">
+    <div class="section-header center">
+      <p class="section-label">Accès sécurisé</p>
+      <h2 class="section-title">Portail de Connexion</h2>
+      <p class="section-desc">Accédez au portail selon votre rôle.</p>
+    </div>
+    <div class="quick-access-btns">
+      <button class="quick-access-btn btn-admin" id="btn-quick-admin" aria-label="Accès Administrateur">
+        <i class="fas fa-user-shield"></i>
+        <span>Administrateur</span>
+      </button>
+      <button class="quick-access-btn btn-recruit" id="btn-quick-recruit" aria-label="Accès Recrutement">
+        <i class="fas fa-user-plus"></i>
+        <span>Recrutement</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section style="background: #fff; padding:72px 32px;">
+  <div class="container" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+    <div>
+      <p class="section-label">À propos de l'ECC</p>
+      <h2 class="section-title">Fondée en 1947 par le Prophète S.B.J. Oschoffa</h2>
+      <p class="section-desc" style="margin-bottom:16px">L'Église du Christianisme Céleste est une Église chrétienne fondée à Porto-Novo, au Bénin. Elle compte aujourd'hui des millions de fidèles répartis dans plus de 100 pays à travers le monde.</p>
+      <p class="section-desc">Ce recensement numérique, initié par le <strong>Conseil Supérieur de Mise en Œuvre (CSMO)</strong>, vise à centraliser les données de toutes les paroisses du Bénin pour une meilleure gouvernance ecclésiale.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <div class="card-body" style="display:flex; align-items:center; gap:16px; padding:20px;">
+          <div style="width:44px;height:44px;background:var(--ecc-blue-pale);color:var(--ecc-blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-globe-africa"></i></div>
+          <div><strong style="display:block;margin-bottom:4px">Présence mondiale</strong><span style="font-size:0.85rem;color:var(--ecc-gray)">Plus de 100 pays, millions de fidèles</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="display:flex; align-items:center; gap:16px; padding:20px;">
+          <div style="width:44px;height:44px;background:var(--ecc-blue-pale);color:var(--ecc-blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-map"></i></div>
+          <div><strong style="display:block;margin-bottom:4px">7 Régions au Bénin</strong><span style="font-size:0.85rem;color:var(--ecc-gray)">Couverture nationale complète</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="display:flex; align-items:center; gap:16px; padding:20px;">
+          <div style="width:44px;height:44px;background:var(--ecc-blue-pale);color:var(--ecc-blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-church"></i></div>
+          <div><strong style="display:block;margin-bottom:4px">Recensement en cours</strong><span style="font-size:0.85rem;color:var(--ecc-gray)">Données mises à jour en temps réel</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section style="background: var(--ecc-blue-dark); padding:72px 32px; text-align:center;">
+  <div class="container">
+    <img src="images/logo_csmo.jpg" alt="CSMO" class="cta-logo-ring" style="width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,0.45);margin:0 auto 20px;object-fit:cover;display:block;box-shadow:0 6px 32px rgba(0,0,0,0.35)">
+    <h2 style="color:#fff; font-size:1.8rem; font-weight:700; margin-bottom:14px;">Vous êtes recenseur agréé CSMO ?</h2>
+    <p style="color:rgba(255,255,255,0.7); font-size:0.97rem; max-width:560px; margin:0 auto 28px; line-height:1.7;">Connectez-vous au portail de recensement avec vos identifiants fournis par le CSMO pour enregistrer les paroisses de votre zone.</p>
+    <a href="#" class="btn btn-white btn-lg" id="btn-portail-cta">
+      <i class="fas fa-sign-in-alt"></i> Accéder au portail
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pub-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand" style="margin-bottom:14px">
+          <img src="images/logo_csmo.jpg" alt="CSMO">
+          <div class="footer-brand-name">
+            <strong>Église du Christianisme Céleste</strong>
+            <span>CSMO · Bénin</span>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; line-height:1.7;">Système officiel de recensement numérique des paroisses ECC au Bénin, développé par le Conseil Supérieur de Mise en Œuvre.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home" style="margin-right:6px"></i> Accueil</a></li>
+          <li><a href="carte.html"><i class="fas fa-map" style="margin-right:6px"></i> Carte des paroisses</a></li>
+          <li><a href="#portail-acces"><i class="fas fa-th-large" style="margin-right:6px"></i> Accès rapide</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Portail</h4>
+        <ul>
+          <li><a href="#" id="footer-link-admin"><i class="fas fa-user-shield" style="margin-right:6px"></i> Administrateur</a></li>
+          <li><a href="#" id="footer-link-recenseur"><i class="fas fa-user-plus" style="margin-right:6px"></i> Recrutement</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Église du Christianisme Céleste · CSMO Bénin. Tous droits réservés.</p>
+      <p style="font-size:0.75rem; color:rgba(255,255,255,0.3)">Fondée en 1947 · Porto-Novo, Bénin</p>
+    </div>
+  </div>
+</footer>
+
+<!-- PORTAIL MODAL -->
+<div id="portal-overlay" class="portal-overlay hidden" role="dialog" aria-modal="true" aria-label="Portail de connexion">
+  <div class="portal-card">
+
+    <!-- Bouton fermer -->
+    <button class="portal-close" id="portal-close-btn" aria-label="Fermer">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <!-- Colonne gauche : branding -->
+    <div class="portal-left">
+      <img src="images/logo_csmo.jpg" alt="Logo CSMO" class="portal-brand-logo">
+      <h1 class="portal-brand-name">Christianisme Céleste</h1>
+      <p class="portal-brand-sub">CSMO · Bénin</p>
+      <div class="portal-brand-divider"></div>
+      <p class="portal-brand-desc">Système officiel de recensement des paroisses de l'Église du Christianisme Céleste au Bénin.</p>
+    </div>
+
+    <!-- Colonne droite : formulaire -->
+    <div class="portal-right">
+
+      <!-- Vue sélection de rôle -->
+      <div id="portal-role-select" class="portal-step">
+        <p class="portal-step-label">Portail de Connexion</p>
+        <h2 class="portal-step-title">Choisissez votre accès</h2>
+        <p class="portal-step-sub">Sélectionnez votre profil pour continuer.</p>
+
+        <div class="portal-role-cards">
+          <button class="portal-role-card" data-role="admin">
+            <div class="portal-role-icon portal-role-icon-admin">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="portal-role-info">
+              <strong>Administrateur</strong>
+              <span>Accès à la gestion complète</span>
+            </div>
+            <i class="fas fa-chevron-right portal-role-arrow"></i>
+          </button>
+          <button class="portal-role-card" data-role="recenseur">
+            <div class="portal-role-icon portal-role-icon-rec">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="portal-role-info">
+              <strong>Recrutement</strong>
+              <span>Accès au portail recenseur</span>
+            </div>
+            <i class="fas fa-chevron-right portal-role-arrow"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vue formulaire Administrateur -->
+      <div id="form-admin" class="portal-step" style="display:none">
+        <button class="portal-back-btn" id="btn-back-roles">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <div class="portal-form-icon portal-form-icon-admin">
+          <i class="fas fa-user-shield"></i>
+        </div>
+        <p class="portal-step-label">Espace sécurisé</p>
+        <h2 class="portal-step-title">Administrateur</h2>
+        <p class="portal-step-sub">Connectez-vous avec vos identifiants.</p>
+        <form autocomplete="on" onsubmit="return false" class="portal-form">
+          <div class="portal-field">
+            <label class="portal-field-label" for="admin-user">Identifiant</label>
+            <div class="portal-field-wrap">
+              <i class="fas fa-user portal-field-icon"></i>
+              <input type="text" class="portal-input" id="admin-user" placeholder="Votre identifiant" autocomplete="username">
+            </div>
+          </div>
+          <div class="portal-field">
+            <label class="portal-field-label" for="admin-pass">Mot de passe</label>
+            <div class="portal-field-wrap">
+              <i class="fas fa-lock portal-field-icon"></i>
+              <input type="password" class="portal-input" id="admin-pass" placeholder="Votre mot de passe" autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="portal-submit portal-submit-admin" id="btn-admin-login">
+            <i class="fas fa-sign-in-alt"></i>
+            Se connecter
+          </button>
+        </form>
+      </div>
+
+      <!-- Vue formulaire Recrutement -->
+      <div id="form-recenseur" class="portal-step" style="display:none">
+        <button class="portal-back-btn" id="btn-back-roles2">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <div class="portal-form-icon portal-form-icon-rec">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <p class="portal-step-label">Espace recenseur</p>
+        <h2 class="portal-step-title">Recrutement</h2>
+        <p class="portal-step-sub">Connectez-vous avec vos identifiants CSMO.</p>
+        <form autocomplete="on" onsubmit="return false" class="portal-form">
+          <div class="portal-field">
+            <label class="portal-field-label" for="rec-user">Identifiant recenseur</label>
+            <div class="portal-field-wrap">
+              <i class="fas fa-id-badge portal-field-icon"></i>
+              <input type="text" class="portal-input" id="rec-user" placeholder="Ex : REC-001" autocomplete="username">
+            </div>
+          </div>
+          <div class="portal-field">
+            <label class="portal-field-label" for="rec-pass">Mot de passe</label>
+            <div class="portal-field-wrap">
+              <i class="fas fa-lock portal-field-icon"></i>
+              <input type="password" class="portal-input" id="rec-pass" placeholder="Votre mot de passe" autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="portal-submit portal-submit-rec" id="btn-rec-login">
+            <i class="fas fa-sign-in-alt"></i>
+            Se connecter
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden">
+  <i class="fas fa-check-circle toast-icon"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="js/ecc-data.js"></script>
+<script src="js/ecc-public.js"></script>
+<script>
+/* ── NAVIGATION DRAWER ───────────────────────────────────── */
+(function() {
+  'use strict';
+  const btn    = document.getElementById('menu-toggle-btn');
+  const drawer = document.getElementById('nav-drawer');
+  const overlay= document.getElementById('nav-overlay');
+  const closeBtn = document.getElementById('nav-close-btn');
+  if (!btn || !drawer) return;
+
+  function openMenu() {
+    drawer.classList.add('open');
+    overlay.classList.add('visible');
+    btn.setAttribute('aria-expanded', 'true');
+    btn.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    drawer.classList.remove('open');
+    overlay.classList.remove('visible');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  btn.addEventListener('click', () => {
+    drawer.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  overlay.addEventListener('click', closeMenu);
+
+  // Fermer sur clic d'un lien interne
+  drawer.querySelectorAll('.nav-drawer-link').forEach(link => {
+    link.addEventListener('click', () => {
+      setTimeout(closeMenu, 120);
+    });
+  });
+
+  // Fermer avec Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMenu();
+  });
+})();
+
+/* ── BOUTONS ACCÈS RAPIDE — ouvre le portail modal ─────────── */
+(function() {
+  'use strict';
+  const btnAdmin   = document.getElementById('btn-quick-admin');
+  const btnRecruit = document.getElementById('btn-quick-recruit');
+  const portalOverlay = document.getElementById('portal-overlay');
+  const roleSelect = document.getElementById('portal-role-select');
+  const formAdmin  = document.getElementById('form-admin');
+  const formRec    = document.getElementById('form-recenseur');
+
+  function openToRole(role) {
+    if (portalOverlay) portalOverlay.classList.remove('hidden');
+    if (roleSelect) roleSelect.style.display = 'none';
+    if (formAdmin)  formAdmin.style.display  = (role === 'admin')     ? 'block' : 'none';
+    if (formRec)    formRec.style.display    = (role === 'recenseur') ? 'block' : 'none';
+  }
+
+  if (btnAdmin)   btnAdmin.addEventListener('click',   () => openToRole('admin'));
+  if (btnRecruit) btnRecruit.addEventListener('click', () => openToRole('recenseur'));
+})();
+</script>
+<script>
+/* ── HERO GALLERY ───────────────────────────────────────── */
+(function() {
+  'use strict';
+
+  // Default gallery images (3 images uploaded by admin)
+  const DEFAULT_GALLERY = [
+    { url: 'images/hero_gallery_1.jpg', caption: 'Assemblée générale de l\'Église du Christianisme Céleste · CSMO Bénin' },
+    { url: 'images/hero_gallery_2.jpg', caption: 'Les délégués ecclésiaux en session plénière · Diocèse du Bénin' },
+    { url: 'images/hero_gallery_3.jpg', caption: 'Échanges fraternels au sein du Conseil Supérieur de Mise en Œuvre' }
+  ];
+
+  let slides = [];
+  let currentIndex = 0;
+  let autoTimer = null;
+  let isTransitioning = false;
+
+  async function loadGallery() {
+    try {
+      const resp = await fetch('tables/hero_gallery?limit=20&sort=ordre');
+      const json = await resp.json();
+      if (json.data && json.data.length > 0) {
+        slides = json.data.map(d => ({ url: d.image_url, caption: d.caption || '' }));
+      } else {
+        slides = DEFAULT_GALLERY;
+      }
+    } catch(e) {
+      slides = DEFAULT_GALLERY;
+    }
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const slidesEl = document.getElementById('hero-slides');
+    const dotsEl = document.getElementById('hero-dots');
+    if (!slidesEl || !dotsEl) return;
+
+    // Build slides
+    slidesEl.innerHTML = slides.map((s, i) => {
+      const imgTag = s.url
+        ? `<img class="hero-slide-img" src="${escH(s.url)}" alt="Galerie ${i+1}" loading="${i===0?'eager':'lazy'}" onerror="this.parentElement.querySelector('.hero-slide-placeholder').style.display='block';this.style.display='none'"><div class="hero-slide-placeholder" style="display:none"></div>`
+        : `<div class="hero-slide-placeholder"></div>`;
+      const caption = s.caption
+        ? `<div class="hero-slide-caption">${escH(s.caption)}</div>`
+        : '';
+      return `<div class="hero-slide" data-index="${i}">
+        ${imgTag}
+        <div class="hero-slide-overlay"></div>
+        ${caption}
+      </div>`;
+    }).join('');
+
+    // Build dots
+    dotsEl.innerHTML = slides.map((_, i) =>
+      `<div class="hero-dot ${i===0?'active':''}" data-dot="${i}"></div>`
+    ).join('');
+
+    // Dots click
+    dotsEl.querySelectorAll('.hero-dot').forEach(d => {
+      d.addEventListener('click', () => goTo(parseInt(d.dataset.dot)));
+    });
+
+    goTo(0, false);
+    startAuto();
+  }
+
+  function goTo(idx, animate = true) {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    currentIndex = (idx + slides.length) % slides.length;
+    const slidesEl = document.getElementById('hero-slides');
+    if (slidesEl) {
+      if (!animate) slidesEl.style.transition = 'none';
+      slidesEl.style.transform = `translateX(-${currentIndex * 100}%)`;
+      if (!animate) setTimeout(() => { slidesEl.style.transition = ''; }, 50);
+    }
+    // Update dots
+    document.querySelectorAll('.hero-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentIndex);
+    });
+    setTimeout(() => { isTransitioning = false; }, 800);
+  }
+
+  function startAuto() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => goTo(currentIndex + 1), 5000);
+  }
+
+  function escH(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Arrow buttons
+  const prevBtn = document.getElementById('hero-prev');
+  const nextBtn = document.getElementById('hero-next');
+  if (prevBtn) prevBtn.addEventListener('click', () => { goTo(currentIndex - 1); startAuto(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { goTo(currentIndex + 1); startAuto(); });
+
+  // Pause on hover
+  const gallery = document.getElementById('hero-gallery');
+  if (gallery) {
+    gallery.addEventListener('mouseenter', () => clearInterval(autoTimer));
+    gallery.addEventListener('mouseleave', startAuto);
+  }
+
+  // Touch swipe support
+  let touchStartX = 0;
+  if (gallery) {
+    gallery.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    gallery.addEventListener('touchend', e => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) { goTo(diff > 0 ? currentIndex + 1 : currentIndex - 1); startAuto(); }
+    });
+  }
+
+  // Load on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadGallery);
+  } else {
+    loadGallery();
+  }
+})();
+</script>
+</body>
+</html>

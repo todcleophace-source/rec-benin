@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte des Paroisses — ECC Bénin</title>
+  <link rel="icon" href="images/logo_csmo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/ecc.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0f4f8; }
+
+    /* TOPBAR */
+    .carte-topbar {
+      background: var(--ecc-blue-dark);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .carte-topbar-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+    .carte-topbar-brand img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--ecc-gold); }
+    .carte-topbar-brand strong { font-size: 0.95rem; }
+    .carte-topbar-brand small { color: rgba(255,255,255,0.6); font-size: 0.72rem; display: block; }
+    .carte-topbar-right { display: flex; gap: 10px; align-items: center; }
+    .btn-topbar { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; padding: 6px 14px; font-size: 0.82rem; cursor: pointer; transition: background 0.15s; text-decoration: none; }
+    .btn-topbar:hover { background: rgba(255,255,255,0.2); }
+
+    /* MAIN LAYOUT */
+    .carte-shell {
+      display: flex;
+      height: 100vh;
+      padding-top: 58px;
+    }
+
+    /* SIDEBAR PANEL */
+    .carte-sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+
+    .carte-sidebar-header {
+      background: var(--ecc-blue-dark);
+      padding: 16px 18px;
+      color: #fff;
+    }
+    .carte-sidebar-header h2 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .carte-sidebar-header p { font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+
+    .carte-search-box { padding: 14px 16px; border-bottom: 1px solid #e8eef6; }
+    .carte-search-input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border: 1.5px solid #d1d9e6;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #f8faff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231A3A6B' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") 10px center no-repeat;
+      outline: none; transition: border-color 0.15s;
+    }
+    .carte-search-input:focus { border-color: var(--ecc-blue); }
+
+    .carte-filters { padding: 12px 16px; border-bottom: 1px solid #e8eef6; display: flex; flex-direction: column; gap: 8px; }
+    .carte-filters label { font-size: 0.76rem; font-weight: 700; color: var(--ecc-gray); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; display: block; }
+    .carte-filter-sel {
+      width: 100%; padding: 7px 10px; border: 1.5px solid #d1d9e6; border-radius: 7px; font-size: 0.83rem;
+      background: #f8faff; outline: none; cursor: pointer; transition: border-color 0.15s;
+    }
+    .carte-filter-sel:focus { border-color: var(--ecc-blue); }
+    .carte-filter-sel:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .carte-filter-row { display: flex; gap: 8px; }
+    .carte-filter-row .carte-filter-sel { flex: 1; }
+
+    /* LÉGENDE */
+    .carte-legend {
+      padding: 10px 16px;
+      border-bottom: 1px solid #e8eef6;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ecc-gray); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.15); flex-shrink: 0; }
+    .legend-dot.active { background: #22c55e; }
+    .legend-dot.suspended { background: #ef4444; }
+    .legend-dot.other { background: #f59e0b; }
+
+    /* STATS BAR */
+    .carte-stats { padding: 10px 16px; background: var(--ecc-blue-ultra); border-bottom: 1px solid #e8eef6; display: flex; gap: 16px; flex-wrap: wrap; }
+    .carte-stat { display: flex; flex-direction: column; }
+    .carte-stat-num { font-size: 1.2rem; font-weight: 800; color: var(--ecc-blue-dark); }
+    .carte-stat-lbl { font-size: 0.7rem; color: var(--ecc-gray); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* RESULTS LIST */
+    .carte-results-header {
+      padding: 10px 16px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ecc-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .carte-results-list { flex: 1; overflow-y: auto; }
+    .carte-result-item {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f0f4f8;
+      cursor: pointer;
+      transition: background 0.12s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .carte-result-item:hover { background: var(--ecc-blue-ultra); }
+    .carte-result-item.selected { background: var(--ecc-blue-pale); border-left: 3px solid var(--ecc-blue); }
+    .result-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .result-dot.active { background: #22c55e; }
+    .result-dot.suspended { background: #ef4444; }
+    .result-dot.other { background: #f59e0b; }
+    .result-info { flex: 1; min-width: 0; }
+    .result-name { font-size: 0.88rem; font-weight: 700; color: var(--ecc-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-location { font-size: 0.76rem; color: var(--ecc-gray); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; }
+    .result-badge.active { background: #d4edda; color: #276749; }
+    .result-badge.suspended { background: #fde8e8; color: #c0392b; }
+    .result-badge.other { background: #fef3c7; color: #92400e; }
+
+    .carte-empty { text-align: center; padding: 40px 20px; color: var(--ecc-gray-light); }
+    .carte-empty i { font-size: 2.5rem; opacity: 0.3; margin-bottom: 10px; display: block; }
+
+    /* MAP */
+    .carte-map-container { flex: 1; position: relative; }
+    #map { width: 100%; height: 100%; }
+
+    /* MAP LOADING */
+    .map-loading {
+      position: absolute;
+      inset: 0;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 200;
+    }
+    .map-loading i { font-size: 2.5rem; color: var(--ecc-blue); opacity: 0.5; }
+    .map-loading p { color: var(--ecc-gray); font-size: 0.9rem; }
+
+    /* POPUP */
+    .ecc-popup { min-width: 220px; }
+    .ecc-popup-title { font-size: 0.95rem; font-weight: 700; color: var(--ecc-blue-dark); margin-bottom: 8px; border-bottom: 1px solid #e8eef6; padding-bottom: 6px; }
+    .ecc-popup-row { font-size: 0.8rem; color: #374151; margin-bottom: 4px; display: flex; gap: 6px; }
+    .ecc-popup-row i { color: var(--ecc-blue); width: 14px; flex-shrink: 0; margin-top: 2px; }
+    .ecc-popup-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-top: 6px; }
+    .ecc-popup-badge.active { background: #d4edda; color: #276749; }
+    .ecc-popup-badge.suspended { background: #fde8e8; color: #c0392b; }
+    .ecc-popup-badge.other { background: #fef3c7; color: #92400e; }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .carte-shell { flex-direction: column; }
+      .carte-sidebar { width: 100%; height: auto; max-height: 50vh; }
+      .carte-map-container { flex: 1; min-height: 50vh; }
+    }
+
+    /* Leaflet fix */
+    .leaflet-popup-content-wrapper { border-radius: 10px !important; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="carte-topbar">
+  <a href="index.html" class="carte-topbar-brand">
+    <img src="images/logo_csmo.jpg" alt="CSMO">
+    <div>
+      <strong>ECC Bénin</strong>
+      <small>Carte des Paroisses</small>
+    </div>
+  </a>
+  <div class="carte-topbar-right">
+    <a href="index.html" class="btn-topbar"><i class="fas fa-home"></i> Accueil</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="carte-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="carte-sidebar">
+    <div class="carte-sidebar-header">
+      <h2><i class="fas fa-map-marked-alt"></i> Carte des Paroisses ECC</h2>
+      <p>Visualisation géographique des paroisses recensées au Bénin</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="carte-stats">
+      <div class="carte-stat">
+        <span class="carte-stat-num" id="cs-total">—</span>
+        <span class="carte-stat-lbl">Total paroisses</span>
+      </div>
+      <div class="carte-stat">
+        <span class="carte-stat-num" id="cs-shown">—</span>
+        <span class="carte-stat-lbl">Affichées</span>
+      </div>
+      <!-- Stats admin only -->
+      <div class="carte-stat admin-only" style="display:none">
+        <span class="carte-stat-num" id="cs-active" style="color:#276749">—</span>
+        <span class="carte-stat-lbl">Actives</span>
+      </div>
+      <div class="carte-stat admin-only" style="display:none">
+        <span class="carte-stat-num" id="cs-suspended" style="color:#c0392b">—</span>
+        <span class="carte-stat-lbl">Suspendues</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="carte-search-box">
+      <input type="text" class="carte-search-input" id="map-search" placeholder="Rechercher une paroisse...">
+    </div>
+
+    <!-- Filters -->
+    <div class="carte-filters">
+      <div>
+        <label>Région</label>
+        <select class="carte-filter-sel" id="f-region">
+          <option value="">Toutes les régions</option>
+        </select>
+      </div>
+      <div class="carte-filter-row">
+        <div style="flex:1">
+          <label>Province</label>
+          <select class="carte-filter-sel" id="f-province" disabled>
+            <option value="">Toutes</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label>District</label>
+          <select class="carte-filter-sel" id="f-district" disabled>
+            <option value="">Tous</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>Zone</label>
+        <select class="carte-filter-sel" id="f-zone" disabled>
+          <option value="">Toutes</option>
+        </select>
+      </div>
+      <!-- Filtre statut: admin uniquement -->
+      <div class="admin-only" style="display:none">
+        <label>Statut</label>
+        <select class="carte-filter-sel" id="f-statut">
+          <option value="">Tous</option>
+          <option value="active">Actives</option>
+          <option value="suspendu">Suspendues</option>
+        </select>
+      </div>
+      <input type="hidden" id="f-statut-public" value="">
+      <button class="btn btn-secondary btn-sm" id="btn-reset-filters" style="margin-top:4px;width:100%">
+        <i class="fas fa-times"></i> Réinitialiser les filtres
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div class="carte-results-header">
+      <span>Paroisses</span>
+      <span id="results-count" style="font-weight:700;color:var(--ecc-blue)">—</span>
+    </div>
+    <div class="carte-results-list" id="results-list">
+      <div class="carte-empty">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Chargement...</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAP -->
+  <div class="carte-map-container">
+    <div class="map-loading" id="map-loading">
+      <i class="fas fa-map-marked-alt"></i>
+      <p>Chargement de la carte...</p>
+    </div>
+    <div id="map"></div>
+  </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="js/ecc-data.js"></script>
+<script src="js/geo_ecc.js"></script>
+<script>
+'use strict';
+
+// Bénin centre approximatif
+const BENIN_CENTER = [9.3077, 2.3158];
+const BENIN_ZOOM = 7;
+
+let map, markerGroup;
+let allParoisses = [];
+let filteredParoisses = [];
+let selectedId = null;
+
+// Marqueurs custom
+function makeIcon(statut) {
+  const color = statut === 'active' ? '#22c55e' : statut === 'suspendu' ? '#ef4444' : '#f59e0b';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 28 38">
+    <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 24 14 24S28 24.5 28 14C28 6.268 21.732 0 14 0z" fill="${color}" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>
+    <circle cx="14" cy="14" r="7" fill="rgba(255,255,255,0.9)"/>
+    <path d="M10.5 14c0-1.93 1.57-3.5 3.5-3.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5-3.5-1.57-3.5-3.5z" fill="${color}"/>
+  </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [28, 38],
+    iconAnchor: [14, 38],
+    popupAnchor: [0, -38]
+  });
+}
+
+// Initialiser la carte
+function initMap() {
+  map = L.map('map', {
+    center: BENIN_CENTER,
+    zoom: BENIN_ZOOM,
+    zoomControl: true
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(map);
+
+  markerGroup = L.layerGroup().addTo(map);
+  document.getElementById('map-loading').style.display = 'none';
+}
+
+// Popup HTML
+function buildPopup(p) {
+  const statut = p.statut || 'en_cours';
+  const statutLabel = statut === 'active' ? 'Active' : statut === 'suspendu' ? 'Suspendue' : 'Autre';
+  const statutClass = statut === 'active' ? 'active' : statut === 'suspendu' ? 'suspended' : 'other';
+  return `<div class="ecc-popup">
+    <div class="ecc-popup-title"><i class="fas fa-church" style="color:var(--ecc-blue);margin-right:6px"></i>${esc(p.paroisse_nom || '—')}</div>
+    ${p.resp_nom ? `<div class="ecc-popup-row"><i class="fas fa-user"></i><span>${esc(p.resp_prenom || '')} ${esc(p.resp_nom || '')}</span></div>` : ''}
+    ${p.resp_grade ? `<div class="ecc-popup-row"><i class="fas fa-award"></i><span>${esc(p.resp_grade)}</span></div>` : ''}
+    ${p.resp_telephone ? `<div class="ecc-popup-row"><i class="fas fa-phone"></i><span>${esc(p.resp_telephone)}</span></div>` : ''}
+    ${p.region_nom ? `<div class="ecc-popup-row"><i class="fas fa-globe-africa"></i><span>${esc(p.region_nom)}${p.district ? ' › ' + esc(p.district) : ''}${p.zone ? ' › ' + esc(p.zone) : ''}</span></div>` : ''}
+    ${p.quartier ? `<div class="ecc-popup-row"><i class="fas fa-map-pin"></i><span>${esc(p.quartier)}</span></div>` : ''}
+    ${p.terrain_type ? `<div class="ecc-popup-row"><i class="fas fa-file-contract"></i><span>Terrain : ${p.terrain_type === 'public' ? 'Public (Église)' : 'Privé' + (p.terrain_titulaire ? ' — ' + esc(p.terrain_titulaire) : '')}</span></div>` : ''}
+    <span class="ecc-popup-badge ${statutClass}">${statutLabel}</span>
+  </div>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Rendre les marqueurs
+function renderMarkers(data) {
+  markerGroup.clearLayers();
+  data.forEach(p => {
+    const lat = parseFloat(p.latitude);
+    const lng = parseFloat(p.longitude);
+    if (!lat || !lng || isNaN(lat) || isNaN(lng)) return;
+    const statut = p.statut || 'en_cours';
+    const marker = L.marker([lat, lng], { icon: makeIcon(statut) });
+    marker.bindPopup(buildPopup(p), { maxWidth: 280 });
+    marker.on('click', () => selectParoisse(p.id));
+    marker._paroisseId = p.id;
+    markerGroup.addLayer(marker);
+  });
+}
+
+// Rendre la liste
+function renderList(data) {
+  const list = document.getElementById('results-list');
+  document.getElementById('results-count').textContent = data.length;
+  document.getElementById('cs-shown').textContent = data.filter(p => p.latitude && p.longitude).length;
+
+  if (!data.length) {
+    list.innerHTML = '<div class="carte-empty"><i class="fas fa-search"></i><p>Aucune paroisse trouvée</p></div>';
+    return;
+  }
+
+  list.innerHTML = data.map(p => {
+    const statut = p.statut || 'en_cours';
+    const statClass = statut === 'active' ? 'active' : statut === 'suspendu' ? 'suspended' : 'other';
+    const statLabel = statut === 'active' ? 'Active' : statut === 'suspendu' ? 'Suspendue' : 'Autre';
+    const hasGPS = p.latitude && p.longitude;
+    return `<div class="carte-result-item ${selectedId === p.id ? 'selected' : ''}" onclick="selectParoisse('${p.id}')">
+      <div class="result-dot ${statClass}" title="${hasGPS ? 'GPS disponible' : 'Pas de GPS'}"></div>
+      <div class="result-info">
+        <div class="result-name">${esc(p.paroisse_nom || '—')}</div>
+        <div class="result-location">${[p.region_nom, p.district, p.zone].filter(Boolean).join(' › ')}</div>
+        ${!hasGPS ? '<div style="font-size:0.7rem;color:var(--ecc-warning);margin-top:2px"><i class="fas fa-exclamation-triangle"></i> Pas de coordonnées GPS</div>' : ''}
+      </div>
+      <span class="result-badge ${statClass}">${statLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+// Sélectionner une paroisse
+function selectParoisse(id) {
+  selectedId = id;
+  // Highlight list item
+  document.querySelectorAll('.carte-result-item').forEach(el => el.classList.remove('selected'));
+  const listItem = document.querySelector(`.carte-result-item[onclick*="'${id}'"]`);
+  if (listItem) { listItem.classList.add('selected'); listItem.scrollIntoView({ block: 'nearest' }); }
+
+  // Find marker and open popup
+  markerGroup.eachLayer(marker => {
+    if (marker._paroisseId === id) {
+      map.setView(marker.getLatLng(), 14, { animate: true });
+      marker.openPopup();
+    }
+  });
+}
+window.selectParoisse = selectParoisse;
+
+// Appliquer filtres
+function applyFilters() {
+  const search = document.getElementById('map-search').value.toLowerCase().trim();
+  const fRegion = document.getElementById('f-region').value;
+  const fProvince = document.getElementById('f-province').value;
+  const fDistrict = document.getElementById('f-district').value;
+  const fZone = document.getElementById('f-zone').value;
+  const fStatut = document.getElementById('f-statut').value;
+
+  filteredParoisses = allParoisses.filter(p => {
+    if (fRegion && p.region_id !== fRegion) return false;
+    if (fProvince && p.province_id !== fProvince) return false;
+    if (fDistrict && p.district_id !== fDistrict) return false;
+    if (fZone && p.zone_id !== fZone) return false;
+    if (fStatut && (p.statut || 'en_cours') !== fStatut) return false;
+    if (search) {
+      const haystack = [p.paroisse_nom, p.resp_nom, p.resp_prenom, p.region_nom, p.province, p.district, p.zone, p.quartier].join(' ').toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
+
+  renderMarkers(filteredParoisses);
+  renderList(filteredParoisses);
+}
+
+// Peupler filtres géo en cascade
+function populateGeoFilters() {
+  if (!window.GEO_ECC) return;
+  const fRegion = document.getElementById('f-region');
+  const fProvince = document.getElementById('f-province');
+  const fDistrict = document.getElementById('f-district');
+  const fZone = document.getElementById('f-zone');
+
+  // Régions
+  GEO_ECC.forEach(r => { fRegion.innerHTML += `<option value="${r.id}">${r.nom}</option>`; });
+
+  fRegion.addEventListener('change', () => {
+    fProvince.innerHTML = '<option value="">Toutes</option>';
+    fDistrict.innerHTML = '<option value="">Tous</option>';
+    fZone.innerHTML = '<option value="">Toutes</option>';
+    fProvince.disabled = !fRegion.value;
+    fDistrict.disabled = true;
+    fZone.disabled = true;
+    const reg = GEO_ECC.find(r => r.id === fRegion.value);
+    if (reg) {
+      reg.provinces.forEach(p => { fProvince.innerHTML += `<option value="${p.id}">${p.nom}</option>`; });
+      fProvince.disabled = false;
+    }
+    applyFilters();
+  });
+
+  fProvince.addEventListener('change', () => {
+    fDistrict.innerHTML = '<option value="">Tous</option>';
+    fZone.innerHTML = '<option value="">Toutes</option>';
+    fDistrict.disabled = true;
+    fZone.disabled = true;
+    const reg = GEO_ECC.find(r => r.id === fRegion.value);
+    const prov = reg?.provinces.find(p => p.id === fProvince.value);
+    if (prov) {
+      prov.districts.forEach(d => { fDistrict.innerHTML += `<option value="${d.id}">${d.nom}</option>`; });
+      fDistrict.disabled = false;
+    }
+    applyFilters();
+  });
+
+  fDistrict.addEventListener('change', () => {
+    fZone.innerHTML = '<option value="">Toutes</option>';
+    fZone.disabled = true;
+    const reg = GEO_ECC.find(r => r.id === fRegion.value);
+    const prov = reg?.provinces.find(p => p.id === fProvince.value);
+    const dist = prov?.districts.find(d => d.id === fDistrict.value);
+    if (dist) {
+      dist.zones.forEach(z => { fZone.innerHTML += `<option value="${z.id}">${z.nom}</option>`; });
+      fZone.disabled = false;
+    }
+    applyFilters();
+  });
+
+  fZone.addEventListener('change', applyFilters);
+}
+
+// Reset filters
+document.getElementById('btn-reset-filters').addEventListener('click', () => {
+  document.getElementById('map-search').value = '';
+  ['f-region','f-province','f-district','f-zone'].forEach(id => {
+    const el = document.getElementById(id);
+    el.selectedIndex = 0;
+    if (id !== 'f-region') el.disabled = true;
+  });
+  const statEl = document.getElementById('f-statut');
+  if (statEl) statEl.selectedIndex = 0;
+  applyFilters();
+});
+
+// Chargement principal
+async function loadParoisses() {
+  try {
+    const resp = await fetch('tables/paroisses?limit=2000');
+    const json = await resp.json();
+    allParoisses = json.data || [];
+
+    // Stats globales
+    document.getElementById('cs-total').textContent = allParoisses.length;
+    document.getElementById('cs-active').textContent = allParoisses.filter(p => p.statut === 'active').length;
+    document.getElementById('cs-suspended').textContent = allParoisses.filter(p => p.statut === 'suspendu').length;
+
+    applyFilters();
+
+    // Si des paroisses ont GPS, ajuster la vue
+    const withGPS = allParoisses.filter(p => p.latitude && p.longitude);
+    if (withGPS.length > 0) {
+      const bounds = L.latLngBounds(withGPS.map(p => [parseFloat(p.latitude), parseFloat(p.longitude)]));
+      map.fitBounds(bounds.pad(0.1));
+    }
+  } catch (err) {
+    document.getElementById('results-list').innerHTML = '<div class="carte-empty"><i class="fas fa-exclamation-triangle"></i><p>Erreur de chargement des données</p></div>';
+  }
+}
+
+// Listeners
+document.getElementById('map-search').addEventListener('input', applyFilters);
+const fStatutEl = document.getElementById('f-statut');
+if (fStatutEl) fStatutEl.addEventListener('change', applyFilters);
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  populateGeoFilters();
+  loadParoisses();
+});
+</script>
+</body>
+</html>
